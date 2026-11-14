@@ -28,6 +28,11 @@
     <Compile Include="Rendering\RenderPipelineFactory.cs" />
     <Compile Include="Resources\IResourceManager.cs" />
     <Compile Include="Resources\ResourceManager.cs" />
+    <Compile Include="Math\Vector3.cs" />
+    <Compile Include="Math\Vector4.cs" />
+    <Compile Include="Math\Matrix4x4.cs" />
+    <Compile Include="Math\Quaternion.cs" />
+    <Compile Include="Math\MathHelper.cs" />
   </ItemGroup>
 
 </Project>
