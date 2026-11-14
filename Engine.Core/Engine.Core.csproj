@@ -9,7 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Core engine libraries will be added here -->
+    <Compile Include="Platform\IPlatform.cs" />
+    <Compile Include="Platform\Windows\WindowsPlatform.cs" />
+    <Compile Include="Platform\Android\AndroidPlatform.cs" />
   </ItemGroup>
 
 </Project>
