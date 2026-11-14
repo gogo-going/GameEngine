@@ -25,6 +25,7 @@
     <Compile Include="Graphics\Vulkan\VulkanDevice.cs" />
     <Compile Include="Graphics\GraphicsDeviceFactory.cs" />
     <Compile Include="Rendering\IRenderPipeline.cs" />
+    <Compile Include="Rendering\RenderPipelineFactory.cs" />
   </ItemGroup>
 
 </Project>
