@@ -1,0 +1,9 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 17
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Core", "Engine.Core\Engine.Core.csproj", "{CORE-GUID}"
+    ProjectEndProject("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Render2D", "Engine.Render2D\Engine.Render2D.csproj", "{RENDER2D-GUID}"
+    ProjectEndProject("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Render3D", "Engine.Render3D\Engine.Render3D.csproj", "{RENDER3D-GUID}"
+    Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Input", "Engine.Input\Engine.Input.csproj", "{INPUT-GUID}"
+    ProjectEndProject("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Audio", "Engine.Audio\Engine.Audio.csproj", "{AUDIO-GUID}"
+    ProjectEndProject("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Engine.Editor", "Engine.Editor\Engine.Editor.csproj", "{EDITOR-GUID}"
+    ProjectEndSolution
