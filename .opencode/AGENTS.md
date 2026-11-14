@@ -64,7 +64,7 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 3. [x] プラットフォーム抽象化ウィンドウ作成（ネイティブWndProc / Android NativeActivity）
 4. [x] DirectX 12 / Vulkan コンテキスト作成と管理
 4.5. [x] レンダーパス抽象化実装（2Dパス / 3Dパス / UIパス、コマンドバッファラッパー）
-5. [ ] レンダリングパイプラインターフェース定義（IRenderPipeline、RenderPipelineType 列挙型）
+5. [x] レンダリングパイプラインターフェース定義（IRenderPipeline、RenderPipelineType 列挙型）
 6. [ ] レンダリングパイプラインファクトリ実装（ゲームプロジェクト設定に基づきインスタンス生成）
 7. [ ] リソース管理システム（シェーダー、テクスチャ、メッシュ）
 8. [ ] 数学ユーティリティ（ベクトル、行列、クォータニオン）
