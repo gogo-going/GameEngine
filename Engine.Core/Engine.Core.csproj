@@ -12,6 +12,9 @@
     <Compile Include="Platform\IPlatform.cs" />
     <Compile Include="Platform\Windows\WindowsPlatform.cs" />
     <Compile Include="Platform\Android\AndroidPlatform.cs" />
+    <Compile Include="Windowing\IWindow.cs" />
+    <Compile Include="Windowing\Windows\Win32Window.cs" />
+    <Compile Include="Windowing\WindowFactory.cs" />
   </ItemGroup>
 
 </Project>

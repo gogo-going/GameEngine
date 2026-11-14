@@ -61,7 +61,7 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 ### Phase 1: 基盤アーキテクチャ
 1. [x] C#プロジェクト構造を初期化（.NET 8ソリューション）
 2. [x] クロスプラットフォームプロジェクト構造（Windows + Android）
-3. [ ] プラットフォーム抽象化ウィンドウ作成（ネイティブWndProc / Android NativeActivity）
+3. [x] プラットフォーム抽象化ウィンドウ作成（ネイティブWndProc / Android NativeActivity）
 4. [ ] DirectX 12 / Vulkan コンテキスト作成と管理
 4.5. [ ] レンダーパス抽象化実装（2Dパス / 3Dパス / UIパス、コマンドバッファラッパー）
 5. [ ] レンダリングパイプラインターフェース定義（IRenderPipeline、RenderPipelineType 列挙型）
