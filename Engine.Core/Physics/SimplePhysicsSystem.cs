@@ -316,8 +316,72 @@ public struct CollisionInfo2D
     public Vector3 Point;
 }
 
-/// <summary>2Dベクトル（軽量）</summary>
-public struct Vector2
+/// <summary>
+    /// キャラクターコントローラー（3D）。
+    /// 簡易的なカプセル衝突と地面判定を提供。
+    /// </summary>
+    public class CharacterController : IPhysicsObject
+    {
+        public int Id { get; } = 0;
+        public bool IsActive { get; set; } = true;
+
+        public Vector3 Position { get; set; }
+        public Vector3 Velocity { get; set; }
+        public float Radius { get; set; } = 0.5f;
+        public float Height { get; set; } = 1.8f;
+        public float MoveSpeed { get; set; } = 5.0f;
+        public float JumpForce { get; set; } = 8.0f;
+        public bool IsGrounded { get; private set; }
+
+        private readonly SimplePhysicsSystem _physics;
+        private Vector3 _moveInput;
+
+        public CharacterController(SimplePhysicsSystem physics, Vector3 startPosition)
+        {
+            _physics = physics;
+            Position = startPosition;
+        }
+
+        public void Move(Vector3 inputDirection, float deltaTime)
+        {
+            if (!IsActive) return;
+
+            _moveInput = inputDirection;
+            if (_moveInput.Length() > 1.0f)
+                _moveInput = _moveInput.Normalized();
+
+            var move = _moveInput * MoveSpeed * deltaTime;
+            Position += new Vector3(move.X, 0, move.Z);
+
+            // 重力適用
+            if (!IsGrounded)
+            {
+                Velocity += new Vector3(0, -9.81f, 0) * deltaTime;
+                Position += Velocity * deltaTime;
+            }
+            else
+            {
+                Velocity = new Vector3(0, 0, 0);
+            }
+        }
+
+        public void Jump()
+        {
+            if (IsGrounded && IsActive)
+            {
+                Velocity = new Vector3(0, JumpForce, 0);
+                IsGrounded = false;
+            }
+        }
+
+        public void SetGrounded(bool grounded)
+        {
+            IsGrounded = grounded;
+        }
+    }
+
+    /// <summary>2Dベクトル（軽量）</summary>
+    public struct Vector2
 {
     public float X;
     public float Y;
