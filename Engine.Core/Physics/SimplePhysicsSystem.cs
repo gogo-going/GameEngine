@@ -142,6 +142,209 @@ public class SimplePhysicsSystem : IPhysicsSystem
         _bodies.Clear();
         _colliders.Clear();
     }
+
+    /// <summary>
+    /// 2D衝突判定（AABB-AABB、Circle-Circle）。
+    /// Z軸は無視し、XY平面上で判定する。
+    /// </summary>
+    public bool CheckCollision2D(ICollider a, ICollider b, out CollisionInfo2D info)
+    {
+        info = default;
+
+        if (!a.IsActive || !b.IsActive)
+            return false;
+
+        var posA = a.AttachedBody?.Position ?? Vector3.Zero + a.Offset;
+        var posB = b.AttachedBody?.Position ?? Vector3.Zero + b.Offset;
+
+        // 2D座標（Z=0）
+        var centerA = new Vector2(posA.X, posA.Y);
+        var centerB = new Vector2(posB.X, posB.Y);
+
+        if (a.Shape == ColliderShape.Box && b.Shape == ColliderShape.Box)
+        {
+            return CheckAABBAABB2D(centerA, a.Size, centerB, b.Size, out info);
+        }
+
+        if (a.Shape == ColliderShape.Sphere && b.Shape == ColliderShape.Sphere)
+        {
+            var radiusA = a.Size.X;
+            var radiusB = b.Size.X;
+            return CheckCircleCircle2D(centerA, radiusA, centerB, radiusB, out info);
+        }
+
+        if ((a.Shape == ColliderShape.Box && b.Shape == ColliderShape.Sphere) ||
+            (a.Shape == ColliderShape.Sphere && b.Shape == ColliderShape.Box))
+        {
+            var box = a.Shape == ColliderShape.Box ? a : b;
+            var circle = a.Shape == ColliderShape.Sphere ? a : b;
+            var boxCenter = box.AttachedBody?.Position ?? Vector3.Zero + box.Offset;
+            var circleCenter = circle.AttachedBody?.Position ?? Vector3.Zero + circle.Offset;
+            var radius = circle.Size.X;
+            return CheckBoxCircle2D(
+                new Vector2(boxCenter.X, boxCenter.Y), box.Size,
+                new Vector2(circleCenter.X, circleCenter.Y), radius,
+                out info);
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 2D重力をリジッドボディに適用。
+    /// </summary>
+    public void ApplyGravity2D(IRigidBody body, float deltaTime)
+    {
+        if (!body.IsActive || body.IsKinematic || !body.UseGravity)
+            return;
+
+        body.Velocity += _gravity * deltaTime;
+        body.Position += body.Velocity * deltaTime;
+    }
+
+    private bool CheckAABBAABB2D(Vector2 centerA, Vector3 sizeA, Vector2 centerB, Vector3 sizeB, out CollisionInfo2D info)
+    {
+        info = default;
+
+        var halfA = new Vector2(sizeA.X, sizeA.Y) * 0.5f;
+        var halfB = new Vector2(sizeB.X, sizeB.Y) * 0.5f;
+
+        var minA = centerA - halfA;
+        var maxA = centerA + halfA;
+        var minB = centerB - halfB;
+        var maxB = centerB + halfB;
+
+        if (minA.X > maxB.X || maxA.X < minB.X || minA.Y > maxB.Y || maxA.Y < minB.Y)
+            return false;
+
+        // 貫通深度と法線を計算
+        var overlapX = MathF.Min(maxA.X, maxB.X) - MathF.Max(minA.X, minB.X);
+        var overlapY = MathF.Min(maxA.Y, maxB.Y) - MathF.Max(minA.Y, minB.Y);
+
+        var normal = Vector2.Zero;
+        var penetration = 0f;
+
+        if (overlapX < overlapY)
+        {
+            normal = centerA.X < centerB.X ? new Vector2(-1, 0) : new Vector2(1, 0);
+            penetration = overlapX;
+        }
+        else
+        {
+            normal = centerA.Y < centerB.Y ? new Vector2(0, -1) : new Vector2(0, 1);
+            penetration = overlapY;
+        }
+
+        info = new CollisionInfo2D
+        {
+            Hit = true,
+            Normal = new Vector3(normal.X, normal.Y, 0),
+            PenetrationDepth = penetration,
+            Point = new Vector3((centerA.X + centerB.X) * 0.5f, (centerA.Y + centerB.Y) * 0.5f, 0),
+        };
+
+        return true;
+    }
+
+    private bool CheckCircleCircle2D(Vector2 centerA, float radiusA, Vector2 centerB, float radiusB, out CollisionInfo2D info)
+    {
+        info = default;
+
+        var dist = centerA - centerB;
+        var distSq = dist.X * dist.X + dist.Y * dist.Y;
+        var radiusSum = radiusA + radiusB;
+
+        if (distSq > radiusSum * radiusSum)
+            return false;
+
+        var distance = MathF.Sqrt(distSq);
+        var normal = distance > 0 ? dist / distance : new Vector2(1, 0);
+        var penetration = radiusSum - distance;
+
+        info = new CollisionInfo2D
+        {
+            Hit = true,
+            Normal = new Vector3(normal.X, normal.Y, 0),
+            PenetrationDepth = penetration,
+            Point = new Vector3(centerB.X + normal.X * radiusB, centerB.Y + normal.Y * radiusB, 0),
+        };
+
+        return true;
+    }
+
+    private bool CheckBoxCircle2D(Vector2 boxCenter, Vector3 boxSize, Vector2 circleCenter, float radius, out CollisionInfo2D info)
+    {
+        info = default;
+
+        var halfSize = new Vector2(boxSize.X, boxSize.Y) * 0.5f;
+        var boxMin = boxCenter - halfSize;
+        var boxMax = boxCenter + halfSize;
+
+        // 箱に対する円の中心の最近点をクランプ
+        var closestX = MathF.Clamp(circleCenter.X, boxMin.X, boxMax.X);
+        var closestY = MathF.Clamp(circleCenter.Y, boxMin.Y, boxMax.Y);
+        var closest = new Vector2(closestX, closestY);
+
+        var dist = circleCenter - closest;
+        var distSq = dist.X * dist.X + dist.Y * dist.Y;
+
+        if (distSq > radius * radius)
+            return false;
+
+        var distance = MathF.Sqrt(distSq);
+        var normal = distance > 0 ? dist / distance : new Vector2(1, 0);
+        var penetration = radius - distance;
+
+        info = new CollisionInfo2D
+        {
+            Hit = true,
+            Normal = new Vector3(normal.X, normal.Y, 0),
+            PenetrationDepth = penetration,
+            Point = new Vector3(closest.X, closest.Y, 0),
+        };
+
+        return true;
+    }
+}
+
+/// <summary>2D衝突情報</summary>
+public struct CollisionInfo2D
+{
+    public bool Hit;
+    public Vector3 Normal;
+    public float PenetrationDepth;
+    public Vector3 Point;
+}
+
+/// <summary>2Dベクトル（軽量）</summary>
+public struct Vector2
+{
+    public float X;
+    public float Y;
+
+    public static readonly Vector2 Zero = new(0, 0);
+    public static readonly Vector2 One = new(1, 1);
+
+    public Vector2(float x, float y)
+    {
+        X = x;
+        Y = y;
+    }
+
+    public static Vector2 operator -(Vector2 a, Vector2 b) => new(a.X - b.X, a.Y - b.Y);
+    public static Vector2 operator +(Vector2 a, Vector2 b) => new(a.X + b.X, a.Y + b.Y);
+    public static Vector2 operator *(Vector2 a, float b) => new(a.X * b, a.Y * b);
+    public static Vector2 operator /(Vector2 a, float b) => new(a.X / b, a.Y / b);
+
+    public float LengthSquared() => X * X + Y * Y;
+    public float Length() => MathF.Sqrt(LengthSquared());
+    public Vector2 Normalized()
+    {
+        var len = Length();
+        return len > 0 ? this / len : Zero;
+    }
+
+    public static float Distance(Vector2 a, Vector2 b) => (a - b).Length();
 }
 
 /// <summary>単純リジッドボディ実装</summary>
