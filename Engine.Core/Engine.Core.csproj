@@ -36,6 +36,14 @@
     <Compile Include="Physics\IPhysicsSystem.cs" />
     <Compile Include="Physics\SimplePhysicsSystem.cs" />
     <Compile Include="Physics\PhysicsFactory.cs" />
+    <Compile Include="Shaders\ISlangCompiler.cs" />
+    <Compile Include="Shaders\SlangCompiler.cs" />
+    <Compile Include="Shaders\SlangShader.cs" />
+    <Compile Include="Shaders\ConstantBuffer.cs" />
+    <Compile Include="Shaders\SlangShaderErrorChecker.cs" />
+    <None Include="Shaders\SimpleSprite.slang" />
+    <None Include="Shaders\SimpleMesh.slang" />
+    <None Include="build-shaders.ps1" />
   </ItemGroup>
 
 </Project>
