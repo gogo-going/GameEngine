@@ -155,27 +155,97 @@ public class ForwardPlusPipeline : IRenderPipeline
     }
 }
 
-/// <summary>Clustered Forward パイプライン（スタブ）</summary>
+/// <summary>Clustered Forward パイプライン</summary>
+/// ビューフラスタムを3Dクラスター（ボクセル）に分割し、
+/// 各クラスターに影響するライトをカリングしてフォワードレンダリングする。
 public class ClusteredForwardPipeline : IRenderPipeline
 {
     public RenderPipelineType PipelineType => RenderPipelineType.ClusteredForward;
 
+    private int _clusterCountX = 16;
+    private int _clusterCountY = 16;
+    private int _clusterCountZ = 8;
+    private List<List<int>> _lightIndexLists = new();
+
     public void Initialize(IGraphicsDevice device, int width, int height)
     {
-        // 3Dクラスターバッファの作成
+        _lightIndexLists = new List<List<int>>(_clusterCountX * _clusterCountY * _clusterCountZ);
+        for (int i = 0; i < _clusterCountX * _clusterCountY * _clusterCountZ; i++)
+            _lightIndexLists.Add(new List<int>());
     }
 
     public void RenderFrame(Scene scene, Camera camera)
     {
-        // 3Dクラスター単位でライトカリングしてフォワードレンダリング
+        // 1. クラスターごとのライトインデックスリストをクリア
+        foreach (var list in _lightIndexLists)
+            list.Clear();
+
+        // 2. 各ライトをクラスターにカリング
+        CullLightsToClusters(scene.Lights, camera);
+
+        // 3. 各レンダーオブジェクトをフォワードレンダリング
+        foreach (var obj in scene.RenderObjects)
+        {
+            // オブジェクトが属するクラスターのライトを使用して描画（スタブ）
+        }
+    }
+
+    private void CullLightsToClusters(List<Light> lights, Camera camera)
+    {
+        var viewProj = camera.ViewProjectionMatrix;
+        var near = camera.NearPlane;
+        var far = camera.FarPlane;
+
+        // 深度を対数的に分割（近距離を細かく、遠距離を粗く）
+        for (int lightIdx = 0; lightIdx < lights.Count; lightIdx++)
+        {
+            var light = lights[lightIdx];
+
+            // ライト位置をビュー空間に変換（簡易：カメラからの距離のみ使用）
+            var distToCamera = Vector3.Distance(camera.Position, light.Position);
+
+            // 深度クラスターインデックス（対数分割）
+            var zIndex = (int)(MathF.Log(distToCamera / near, far / near) * _clusterCountZ);
+            zIndex = Math.Clamp(zIndex, 0, _clusterCountZ - 1);
+
+            // ライト位置をクリップ空間に変換して X, Y クラスターインデックスを算出
+            var lightPosClip = viewProj * new Vector4(light.Position.X, light.Position.Y, light.Position.Z, 1);
+            var xIndex = (int)((lightPosClip.X + 1) * 0.5f * _clusterCountX);
+            var yIndex = (int)((1 - lightPosClip.Y) * 0.5f * _clusterCountY);
+            xIndex = Math.Clamp(xIndex, 0, _clusterCountX - 1);
+            yIndex = Math.Clamp(yIndex, 0, _clusterCountY - 1);
+
+            // ライトが影響するクラスター範囲（簡易：周辺1クラスター）
+            for (int dz = -1; dz <= 1; dz++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        var cx = xIndex + dx;
+                        var cy = yIndex + dy;
+                        var cz = zIndex + dz;
+                        if (cx >= 0 && cx < _clusterCountX &&
+                            cy >= 0 && cy < _clusterCountY &&
+                            cz >= 0 && cz < _clusterCountZ)
+                        {
+                            var clusterIndex = cz * (_clusterCountX * _clusterCountY) + cy * _clusterCountX + cx;
+                            _lightIndexLists[clusterIndex].Add(lightIdx);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     public void Resize(int width, int height)
     {
+        // クラスター数は解像度に依存せず固定（必要に応じて調整）
     }
 
     public void Dispose()
     {
+        _lightIndexLists.Clear();
     }
 }
 

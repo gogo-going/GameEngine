@@ -46,6 +46,14 @@ public readonly struct Vector3
         Z * other.X - X * other.Z,
         X * other.Y - Y * other.X);
 
+    public static float Distance(Vector3 a, Vector3 b)
+    {
+        var dx = a.X - b.X;
+        var dy = a.Y - b.Y;
+        var dz = a.Z - b.Z;
+        return MathF.Sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
     public override bool Equals(object? obj) => obj is Vector3 other && this == other;
     public override int GetHashCode() => HashCode.Combine(X, Y, Z);
     public override string ToString() => $"({X}, {Y}, {Z})";
