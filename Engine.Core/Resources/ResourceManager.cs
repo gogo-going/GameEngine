@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace GameEngine.Core.Resources;
 
 /// <summary>
@@ -36,16 +38,29 @@ public class ResourceManager : IResourceManager
         if (!System.IO.File.Exists(path))
             throw new FileNotFoundException($"テクスチャファイルが見つかりません: {path}", path);
 
-        // 画像ファイルの読み込み（PNG/JPG など）は外部ライブラリ（ImageSharp など）を使用
-        // ここではスタブとして空のテクスチャを作成
+        // ImageSharp で画像をデコード
+        var texData = TextureLoader.Load(path);
+
         var desc = new TextureDescription
         {
-            Width = 1,
-            Height = 1,
-            Format = TextureFormat.R8G8B8A8_UNorm,
+            Width = texData.Width,
+            Height = texData.Height,
+            Format = texData.Format,
             Usage = TextureUsage.Sampled,
         };
         var texture = _graphicsDevice.CreateTexture(desc);
+
+        // ピクセルデータを GPU にアップロード
+        var handle = GCHandle.Alloc(texData.PixelData, GCHandleType.Pinned);
+        try
+        {
+            texture.SetData(handle.AddrOfPinnedObject(), texData.PixelData.Length);
+        }
+        finally
+        {
+            handle.Free();
+        }
+
         _cache[path] = texture;
         return texture;
     }

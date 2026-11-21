@@ -22,6 +22,9 @@ public interface ITexture : IResource
 
     /// <summary>フォーマット</summary>
     TextureFormat Format { get; }
+
+    /// <summary>ピクセルデータをアップロード</summary>
+    void SetData(IntPtr data, int sizeInBytes);
 }
 
 /// <summary>
