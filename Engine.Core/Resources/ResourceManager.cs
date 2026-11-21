@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using GameEngine.Core.Models;
 
 namespace GameEngine.Core.Resources;
 
@@ -73,9 +74,95 @@ public class ResourceManager : IResourceManager
         if (!System.IO.File.Exists(path))
             throw new FileNotFoundException($"メッシュファイルが見つかりません: {path}", path);
 
-        // OBJ / FBX などのメッシュフォーマット読み込みは外部ライブラリまたは独自パーサーを使用
-        // ここではスタブとして空のメッシュを返す
-        throw new NotImplementedException($"メッシュフォーマットの読み込みは未実装です: {path}");
+        var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+
+        if (ext == ".obj")
+        {
+            return LoadObjMesh(path);
+        }
+
+        throw new NotSupportedException($"未サポートのメッシュフォーマット: {ext}");
+    }
+
+    private IMesh LoadObjMesh(string path)
+    {
+        var meshData = ObjParser.Parse(path);
+
+        // 頂点バッファ作成（位置のみ）
+        var vertexData = new List<float>();
+        for (int i = 0; i < meshData.Positions.Count; i++)
+        {
+            var pos = meshData.Positions[i];
+            vertexData.Add(pos.X);
+            vertexData.Add(pos.Y);
+            vertexData.Add(pos.Z);
+
+            // 法線（デフォルト）
+            if (i < meshData.Normals.Count)
+            {
+                var n = meshData.Normals[i];
+                vertexData.Add(n.X);
+                vertexData.Add(n.Y);
+                vertexData.Add(n.Z);
+            }
+            else
+            {
+                vertexData.Add(0); vertexData.Add(1); vertexData.Add(0);
+            }
+
+            // テクスチャ座標（デフォルト）
+            if (i < meshData.TexCoords.Count)
+            {
+                var uv = meshData.TexCoords[i];
+                vertexData.Add(uv.X);
+                vertexData.Add(uv.Y);
+            }
+            else
+            {
+                vertexData.Add(0); vertexData.Add(0);
+            }
+        }
+
+        var vertexSize = 8 * 4; // position(3) + normal(3) + uv(2) = 8 floats = 32 bytes
+        var vertexBytes = vertexData.Count * 4;
+
+        var vertexBuffer = _graphicsDevice.CreateBuffer(new BufferDescription
+        {
+            SizeInBytes = vertexBytes,
+            Usage = BufferUsage.Vertex,
+        });
+
+        var vh = GCHandle.Alloc(vertexData.ToArray(), GCHandleType.Pinned);
+        try
+        {
+            vertexBuffer.SetData(vh.AddrOfPinnedObject(), vertexBytes);
+        }
+        finally
+        {
+            vh.Free();
+        }
+
+        // インデックスバッファ作成
+        var indexBytes = meshData.Indices.Count * 4;
+        var indexBuffer = _graphicsDevice.CreateBuffer(new BufferDescription
+        {
+            SizeInBytes = indexBytes,
+            Usage = BufferUsage.Index,
+        });
+
+        var ih = GCHandle.Alloc(meshData.Indices.ToArray(), GCHandleType.Pinned);
+        try
+        {
+            indexBuffer.SetData(ih.AddrOfPinnedObject(), indexBytes);
+        }
+        finally
+        {
+            ih.Free();
+        }
+
+        var mesh = new Mesh(vertexBuffer, indexBuffer, meshData.Indices.Count, meshData.Positions.Count);
+        _cache[path] = mesh;
+        return mesh;
     }
 
     public T? Get<T>(string path) where T : IResource
