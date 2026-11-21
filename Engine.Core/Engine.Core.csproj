@@ -27,6 +27,7 @@
     <Compile Include="Graphics\GraphicsDeviceFactory.cs" />
     <Compile Include="Graphics\Mesh.cs" />
     <Compile Include="Models\ObjParser.cs" />
+    <Compile Include="Graphics\RenderStates.cs" />
     <Compile Include="Rendering\IRenderPipeline.cs" />
     <Compile Include="Rendering\RenderPipelineFactory.cs" />
     <Compile Include="Resources\IResourceManager.cs" />

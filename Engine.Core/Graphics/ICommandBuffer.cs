@@ -38,6 +38,12 @@ public interface ICommandBuffer : IDisposable
 
     /// <summary>ディスパッチ（コンピュートシェーダー）</summary>
     void Dispatch(int groupCountX, int groupCountY = 1, int groupCountZ = 1);
+
+    /// <summary>デプステンシルステートをバインド</summary>
+    void BindDepthStencilState(DepthStencilState state);
+
+    /// <summary>ブレンドステートをバインド</summary>
+    void BindBlendState(BlendState state);
 }
 
 /// <summary>リソース状態</summary>
