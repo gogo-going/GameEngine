@@ -96,6 +96,16 @@ public readonly struct Matrix4x4
             -xAxis.Dot(eye), -yAxis.Dot(eye), -zAxis.Dot(eye), 1);
     }
 
-    public override string ToString() =>
+    /// <summary>正交投影行列を作成</summary>
+public static Matrix4x4 CreateOrthographic(float width, float height, float zNear, float zFar)
+{
+    return new Matrix4x4(
+        2.0f / width, 0, 0, 0,
+        0, 2.0f / height, 0, 0,
+        0, 0, -2.0f / (zFar - zNear), 0,
+        0, 0, -(zFar + zNear) / (zFar - zNear), 1);
+}
+
+public override string ToString() =>
         $"[{M11}, {M12}, {M13}, {M14}]\n[{M21}, {M22}, {M23}, {M24}]\n[{M31}, {M32}, {M33}, {M34}]\n[{M41}, {M42}, {M43}, {M44}]";
 }
