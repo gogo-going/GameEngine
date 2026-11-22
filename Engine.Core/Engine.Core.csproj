@@ -46,6 +46,7 @@
     <Compile Include="Physics\SimplePhysicsSystem.cs" />
     <Compile Include="Physics\PhysicsFactory.cs" />
     <Compile Include="Physics\SpatialHashGrid.cs" />
+    <Compile Include="Physics\PhysicsDebugDrawer.cs" />
     <Compile Include="Shaders\ISlangCompiler.cs" />
     <Compile Include="Shaders\SlangCompiler.cs" />
     <Compile Include="Shaders\SlangShader.cs" />
