@@ -8,6 +8,14 @@
     <Version>1.0.0</Version>
   </PropertyGroup>
 
+  <!-- Native AOT 設定（Release ビルド時）-->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishAot>true</PublishAot>
+    <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
+    <TrimMode>partial</TrimMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.4" />
     <Compile Include="Platform\IPlatform.cs" />
