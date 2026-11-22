@@ -12,8 +12,10 @@
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <PublishAot>true</PublishAot>
     <IlcOptimizationPreference>Speed</IlcOptimizationPreference>
-    <TrimMode>partial</TrimMode>
+    <TrimMode>link</TrimMode>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <IlcGenerateStackTraceData>false</IlcGenerateStackTraceData>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
   </PropertyGroup>
 
   <ItemGroup>
