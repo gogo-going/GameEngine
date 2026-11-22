@@ -18,4 +18,10 @@
     <PackageReference Include="ImGui.NET" Version="1.90.4" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="Editor\SceneEditorWindow.cs" />
+    <Compile Include="Editor\MaterialEditorWindow.cs" />
+    <Compile Include="Editor\AssetImporter.cs" />
+  </ItemGroup>
+
 </Project>
