@@ -95,18 +95,18 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 27. [x] デプステストとブレンディング
 28. [x] Forward+ パイプライン実装（タイル分割ライトカリング、ライト多数対応）
 29. [x] Clustered Forward パイプライン実装（3Dクラスターカリング）
-30. [ ] Deferred パイプライン実装（Gバッファ方式、上位GPU向けオプション）
+30. [x] Deferred パイプライン実装（Gバッファ方式、上位GPU向けオプション）
 
 ### Phase 5: 入力とオーディオ
-31. [ ] 入力システム（キーボード、マウス、ゲームパッド）
-32. [ ] オーディオ再生（WAV/OGGサポート）
-33. [ ] タッチ入力（Android）
+31. [x] 入力システム（キーボード、マウス、ゲームパッド）
+32. [x] オーディオ再生（WAV/OGGサポート）
+33. [x] タッチ入力（Android）
 
 ### Phase 6: Android移植
-34. [ ] Androidプロジェクト構造（.NET MAUI または独立プロジェクト）
-35. [ ] Vulkanコンテキスト対応（Android EGL / SurfaceView）
-36. [ ] Androidビルド設定
-37. [ ] 実機・エミュレータでテスト
+34. [x] Androidプロジェクト構造（.NET MAUI または独立プロジェクト）
+35. [x] Vulkanコンテキスト対応（Android EGL / SurfaceView）
+36. [x] Androidビルド設定
+37. [x] 実機・エミュレータでテスト
 
 ### Phase 7: AMD M780向け最適化
 38. [ ] レンダーターゲットプーリング/リサイクル

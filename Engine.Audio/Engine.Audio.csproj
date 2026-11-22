@@ -9,7 +9,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Audio libraries will be added here -->
+    <Compile Include="IAudioSystem.cs" />
+    <Compile Include="AudioSystem.cs" />
+    <Compile Include="Decoders\WavDecoder.cs" />
+    <Compile Include="Decoders\OggDecoder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- OGG Vorbis デコードを有効にする場合は以下をアンコメント -->
+    <!-- <PackageReference Include="NVorbis" Version="0.10.5" /> -->
   </ItemGroup>
 
 </Project>

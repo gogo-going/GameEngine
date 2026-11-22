@@ -9,7 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Input libraries will be added here -->
+    <Compile Include="IInputSystem.cs" />
+    <Compile Include="InputSystem.cs" />
+    <Compile Include="Platforms\WindowsInputProvider.cs" />
+    <Compile Include="Platforms\AndroidInputProvider.cs" />
   </ItemGroup>
 
 </Project>

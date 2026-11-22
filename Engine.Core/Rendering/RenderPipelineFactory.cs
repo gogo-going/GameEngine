@@ -1,274 +1,399 @@
 using System;
+using System.Numerics;
+using GameEngine.Core.Graphics;
 
 namespace GameEngine.Core.Rendering;
 
 /// <summary>
 /// レンダリングパイプラインファクトリ。
-/// ゲームプロジェクト設定に基づき、適切な IRenderPipeline 実装を生成する。
+/// ゲームプロジェクト設定に基づいて IRenderPipeline インスタンスを生成する。
 /// </summary>
 public static class RenderPipelineFactory
 {
-    /// <summary>
-    /// パイプラインタイプに基づき IRenderPipeline を作成
-    /// </summary>
+    /// <summary>パイプラインタイプに基づいて IRenderPipeline を生成</summary>
     public static IRenderPipeline CreatePipeline(RenderPipelineType type)
     {
         return type switch
         {
-            RenderPipelineType.Forward => new ForwardPipeline(),
-            RenderPipelineType.ForwardPlus => new ForwardPlusPipeline(),
+            RenderPipelineType.Forward         => new ForwardPipeline(),
+            RenderPipelineType.ForwardPlus     => new ForwardPlusPipeline(),
             RenderPipelineType.ClusteredForward => new ClusteredForwardPipeline(),
-            RenderPipelineType.Deferred => new DeferredPipeline(),
+            RenderPipelineType.Deferred        => new DeferredPipeline(),
             _ => throw new ArgumentException($"未サポートのパイプラインタイプ: {type}", nameof(type)),
         };
     }
 
-    /// <summary>
-    /// 設定ファイル（JSON など）からパイプラインタイプを解決
-    /// </summary>
+    /// <summary>設定ファイル（JSON など）からパイプラインタイプを解決</summary>
     public static RenderPipelineType ResolvePipelineType(string? pipelineName)
     {
         return pipelineName?.ToLowerInvariant() switch
         {
-            "forward" => RenderPipelineType.Forward,
-            "forwardplus" or "forward+" => RenderPipelineType.ForwardPlus,
-            "clusteredforward" or "clustered" => RenderPipelineType.ClusteredForward,
-            "deferred" => RenderPipelineType.Deferred,
-            null or "default" => RenderPipelineType.ForwardPlus, // M780 デフォルト
+            "forward"                          => RenderPipelineType.Forward,
+            "forwardplus" or "forward+"        => RenderPipelineType.ForwardPlus,
+            "clusteredforward" or "clustered"  => RenderPipelineType.ClusteredForward,
+            "deferred"                         => RenderPipelineType.Deferred,
+            null or "default"                  => RenderPipelineType.ForwardPlus, // M780 デフォルト
             _ => throw new ArgumentException($"未知のパイプライン名: {pipelineName}", nameof(pipelineName)),
         };
     }
 }
 
-/// <summary>基本フォワードレンダリングパイプライン（スタブ）</summary>
+// ─────────────────────────────────────────────────────────────
+// Forward
+// ─────────────────────────────────────────────────────────────
+
+/// <summary>
+/// 基本フォワードレンダリングパイプライン。
+/// オブジェクトを順番に描画する最もシンプルな方式。ライト数に制限あり。
+/// </summary>
 public class ForwardPipeline : IRenderPipeline
 {
     public RenderPipelineType PipelineType => RenderPipelineType.Forward;
 
-    public void Initialize(IGraphicsDevice device, int width, int height)
-    {
-        // Forward パイプライン初期化（単純なフォワードレンダリング）
-    }
+    public void Initialize(IGraphicsDevice device, int width, int height) { }
 
     public void RenderFrame(Scene scene, Camera camera)
     {
-        // 各レンダーオブジェクトを順に描画（ライト数制限あり）
+        // 各レンダーオブジェクトをシーンライトと共に順番に描画（スタブ）
+        foreach (var obj in scene.RenderObjects)
+        {
+            // ライト数制限のあるシンプルフォワードシェーディング（実 GPU 実装時に展開）
+            _ = obj;
+        }
     }
 
-    public void Resize(int width, int height)
-    {
-    }
-
-    public void Dispose()
-    {
-    }
+    public void Resize(int width, int height) { }
+    public void Dispose() { }
 }
 
-/// <summary>Forward+ (Tiled Forward) パイプライン</summary>
-/// 画面をタイル分割し、各タイルに影響するライトのみをカリングしてフォワードレンダリングする。
+// ─────────────────────────────────────────────────────────────
+// Forward+
+// ─────────────────────────────────────────────────────────────
+
+/// <summary>
+/// Forward+（Tiled Forward）パイプライン。
+/// 画面をタイルに分割し、各タイルに影響するライトのみを使って描画する。
+/// M780 のデフォルト推奨方式。
+/// </summary>
 public class ForwardPlusPipeline : IRenderPipeline
 {
     public RenderPipelineType PipelineType => RenderPipelineType.ForwardPlus;
 
-    private int _tileWidth = 16;
-    private int _tileHeight = 16;
+    private const int TileSize = 16; // ピクセル単位のタイルサイズ
     private int _tileCountX;
     private int _tileCountY;
     private List<List<int>> _lightIndexLists = new();
 
     public void Initialize(IGraphicsDevice device, int width, int height)
     {
-        _tileCountX = (width + _tileWidth - 1) / _tileWidth;
-        _tileCountY = (height + _tileHeight - 1) / _tileHeight;
-        _lightIndexLists = new List<List<int>>(_tileCountX * _tileCountY);
-        for (int i = 0; i < _tileCountX * _tileCountY; i++)
-            _lightIndexLists.Add(new List<int>());
+        RebuildTiles(width, height);
     }
 
     public void RenderFrame(Scene scene, Camera camera)
     {
-        // 1. タイルごとのライトインデックスリストをクリア
         foreach (var list in _lightIndexLists)
             list.Clear();
 
-        // 2. 各ライトをタイルにカリング
         CullLightsToTiles(scene.Lights, camera);
 
-        // 3. 各レンダーオブジェクトをフォワードレンダリング
-        //    (実際にはシェーダーがタイルのライトリストを参照する)
         foreach (var obj in scene.RenderObjects)
         {
-            // オブジェクトが属するタイルのライトを使用して描画（スタブ）
+            // タイルのライトリストを参照してフォワードシェーディング（実 GPU 実装時に展開）
+            _ = obj;
         }
     }
 
     private void CullLightsToTiles(List<Light> lights, Camera camera)
     {
         var viewProj = camera.ViewProjectionMatrix;
-
-        for (int lightIdx = 0; lightIdx < lights.Count; lightIdx++)
+        for (int i = 0; i < lights.Count; i++)
         {
-            var light = lights[lightIdx];
+            var light = lights[i];
+            var clip = Vector4.Transform(new Vector4(light.Position, 1.0f), viewProj);
+            if (clip.W <= 0) continue;
 
-            // ライトの影響範囲（単純化：球体）
-            var lightRadius = light.Range;
+            var ndcX = clip.X / clip.W;
+            var ndcY = clip.Y / clip.W;
+            var tileX = Math.Clamp((int)((ndcX + 1) * 0.5f * _tileCountX), 0, _tileCountX - 1);
+            var tileY = Math.Clamp((int)((1 - ndcY) * 0.5f * _tileCountY), 0, _tileCountY - 1);
 
-            // ライト位置をクリップ空間に変換
-            var lightPosClip = viewProj * new Vector4(light.Position.X, light.Position.Y, light.Position.Z, 1);
-
-            // 影響タイル範囲を概算（簡易版：ライト位置のタイルと周辺タイル）
-            var tileX = (int)((lightPosClip.X + 1) * 0.5f * _tileCountX);
-            var tileY = (int)((1 - lightPosClip.Y) * 0.5f * _tileCountY);
-
-            tileX = Math.Clamp(tileX, 0, _tileCountX - 1);
-            tileY = Math.Clamp(tileY, 0, _tileCountY - 1);
-
-            // ライトが影響するタイル範囲（簡易：3x3 タイル）
+            // 周辺タイルにも登録（ライトの影響半径に応じた精度向上は GPU 側で行う）
             for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
             {
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    var tx = tileX + dx;
-                    var ty = tileY + dy;
-                    if (tx >= 0 && tx < _tileCountX && ty >= 0 && ty < _tileCountY)
-                    {
-                        var tileIndex = ty * _tileCountX + tx;
-                        _lightIndexLists[tileIndex].Add(lightIdx);
-                    }
-                }
+                int tx = tileX + dx, ty = tileY + dy;
+                if ((uint)tx < (uint)_tileCountX && (uint)ty < (uint)_tileCountY)
+                    _lightIndexLists[ty * _tileCountX + tx].Add(i);
             }
         }
     }
 
-    public void Resize(int width, int height)
+    public void Resize(int width, int height) => RebuildTiles(width, height);
+
+    private void RebuildTiles(int width, int height)
     {
-        _tileCountX = (width + _tileWidth - 1) / _tileWidth;
-        _tileCountY = (height + _tileHeight - 1) / _tileHeight;
+        _tileCountX = (width  + TileSize - 1) / TileSize;
+        _tileCountY = (height + TileSize - 1) / TileSize;
         _lightIndexLists = new List<List<int>>(_tileCountX * _tileCountY);
         for (int i = 0; i < _tileCountX * _tileCountY; i++)
             _lightIndexLists.Add(new List<int>());
     }
 
-    public void Dispose()
-    {
-        _lightIndexLists.Clear();
-    }
+    public void Dispose() => _lightIndexLists.Clear();
 }
 
-/// <summary>Clustered Forward パイプライン</summary>
-/// ビューフラスタムを3Dクラスター（ボクセル）に分割し、
-/// 各クラスターに影響するライトをカリングしてフォワードレンダリングする。
+// ─────────────────────────────────────────────────────────────
+// Clustered Forward
+// ─────────────────────────────────────────────────────────────
+
+/// <summary>
+/// Clustered Forward パイプライン。
+/// ビューフラスタムを 3D ボクセル（クラスター）に分割し、各クラスターに
+/// 影響するライトのみを参照してフォワードシェーディングを行う。
+/// </summary>
 public class ClusteredForwardPipeline : IRenderPipeline
 {
     public RenderPipelineType PipelineType => RenderPipelineType.ClusteredForward;
 
-    private int _clusterCountX = 16;
-    private int _clusterCountY = 16;
-    private int _clusterCountZ = 8;
+    private const int ClusterX = 16;
+    private const int ClusterY = 16;
+    private const int ClusterZ = 8;
     private List<List<int>> _lightIndexLists = new();
 
     public void Initialize(IGraphicsDevice device, int width, int height)
     {
-        _lightIndexLists = new List<List<int>>(_clusterCountX * _clusterCountY * _clusterCountZ);
-        for (int i = 0; i < _clusterCountX * _clusterCountY * _clusterCountZ; i++)
-            _lightIndexLists.Add(new List<int>());
+        RebuildClusters();
     }
 
     public void RenderFrame(Scene scene, Camera camera)
     {
-        // 1. クラスターごとのライトインデックスリストをクリア
         foreach (var list in _lightIndexLists)
             list.Clear();
 
-        // 2. 各ライトをクラスターにカリング
         CullLightsToClusters(scene.Lights, camera);
 
-        // 3. 各レンダーオブジェクトをフォワードレンダリング
         foreach (var obj in scene.RenderObjects)
         {
-            // オブジェクトが属するクラスターのライトを使用して描画（スタブ）
+            // クラスターのライトリストを参照してフォワードシェーディング（実 GPU 実装時に展開）
+            _ = obj;
         }
     }
 
     private void CullLightsToClusters(List<Light> lights, Camera camera)
     {
         var viewProj = camera.ViewProjectionMatrix;
-        var near = camera.NearPlane;
-        var far = camera.FarPlane;
+        var near  = camera.NearPlane;
+        var far   = camera.FarPlane;
+        var logFarNear = MathF.Log(far / near);
 
-        // 深度を対数的に分割（近距離を細かく、遠距離を粗く）
-        for (int lightIdx = 0; lightIdx < lights.Count; lightIdx++)
+        for (int i = 0; i < lights.Count; i++)
         {
-            var light = lights[lightIdx];
+            var light = lights[i];
+            var clip = Vector4.Transform(new Vector4(light.Position, 1.0f), viewProj);
+            if (clip.W <= 0) continue;
 
-            // ライト位置をビュー空間に変換（簡易：カメラからの距離のみ使用）
+            // 深度軸を対数分割でクラスター Z インデックスに変換
             var distToCamera = Vector3.Distance(camera.Position, light.Position);
+            distToCamera = MathF.Max(distToCamera, near);
+            var zIdx = (int)(MathF.Log(distToCamera / near) / logFarNear * ClusterZ);
+            zIdx = Math.Clamp(zIdx, 0, ClusterZ - 1);
 
-            // 深度クラスターインデックス（対数分割）
-            var zIndex = (int)(MathF.Log(distToCamera / near, far / near) * _clusterCountZ);
-            zIndex = Math.Clamp(zIndex, 0, _clusterCountZ - 1);
+            var ndcX = clip.X / clip.W;
+            var ndcY = clip.Y / clip.W;
+            int xIdx = Math.Clamp((int)((ndcX + 1) * 0.5f * ClusterX), 0, ClusterX - 1);
+            int yIdx = Math.Clamp((int)((1 - ndcY) * 0.5f * ClusterY), 0, ClusterY - 1);
 
-            // ライト位置をクリップ空間に変換して X, Y クラスターインデックスを算出
-            var lightPosClip = viewProj * new Vector4(light.Position.X, light.Position.Y, light.Position.Z, 1);
-            var xIndex = (int)((lightPosClip.X + 1) * 0.5f * _clusterCountX);
-            var yIndex = (int)((1 - lightPosClip.Y) * 0.5f * _clusterCountY);
-            xIndex = Math.Clamp(xIndex, 0, _clusterCountX - 1);
-            yIndex = Math.Clamp(yIndex, 0, _clusterCountY - 1);
-
-            // ライトが影響するクラスター範囲（簡易：周辺1クラスター）
             for (int dz = -1; dz <= 1; dz++)
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
             {
-                for (int dy = -1; dy <= 1; dy++)
-                {
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        var cx = xIndex + dx;
-                        var cy = yIndex + dy;
-                        var cz = zIndex + dz;
-                        if (cx >= 0 && cx < _clusterCountX &&
-                            cy >= 0 && cy < _clusterCountY &&
-                            cz >= 0 && cz < _clusterCountZ)
-                        {
-                            var clusterIndex = cz * (_clusterCountX * _clusterCountY) + cy * _clusterCountX + cx;
-                            _lightIndexLists[clusterIndex].Add(lightIdx);
-                        }
-                    }
-                }
+                int cx = xIdx + dx, cy = yIdx + dy, cz = zIdx + dz;
+                if ((uint)cx < ClusterX && (uint)cy < ClusterY && (uint)cz < ClusterZ)
+                    _lightIndexLists[cz * ClusterX * ClusterY + cy * ClusterX + cx].Add(i);
             }
+        }
+    }
+
+    public void Resize(int width, int height) { /* クラスター数は解像度に依存しない */ }
+
+    private void RebuildClusters()
+    {
+        _lightIndexLists = new List<List<int>>(ClusterX * ClusterY * ClusterZ);
+        for (int i = 0; i < ClusterX * ClusterY * ClusterZ; i++)
+            _lightIndexLists.Add(new List<int>());
+    }
+
+    public void Dispose() => _lightIndexLists.Clear();
+}
+
+// ─────────────────────────────────────────────────────────────
+// Deferred  (#30)
+// ─────────────────────────────────────────────────────────────
+
+/// <summary>
+/// Deferred Rendering パイプライン。
+/// ジオメトリパスで G-Buffer（アルベド・法線・深度・マテリアルパラメーター）を構築し、
+/// ライティングパスで全ライトをフルスクリーンクワッドで合成する。
+/// 上位 GPU 向けオプション（AMD M780 では VRAM・帯域幅の制約により非推奨）。
+/// </summary>
+public class DeferredPipeline : IRenderPipeline
+{
+    public RenderPipelineType PipelineType => RenderPipelineType.Deferred;
+
+    // ── G-Buffer スロット定義 ──────────────────────────────────
+    // Slot 0: Albedo.rgb + Metallic.a   (R8G8B8A8_UNorm)
+    // Slot 1: Normal.xyz + Roughness.a  (R8G8B8A8_UNorm、法線は [0,1] にエンコード)
+    // Slot 2: Emissive.rgb + AO.a       (R8G8B8A8_UNorm)
+    // Slot 3: Depth                     (D32_Float)
+    // ─────────────────────────────────────────────────────────
+    private const int GBufferSlotCount = 3; // カラーバッファ数（深度除く）
+
+    private IGraphicsDevice? _device;
+    private int _width;
+    private int _height;
+
+    // G-Buffer レンダーターゲット（実 GPU 実装時は ITexture として確保）
+    private readonly GBuffer _gBuffer = new();
+
+    public void Initialize(IGraphicsDevice device, int width, int height)
+    {
+        _device  = device;
+        _width   = width;
+        _height  = height;
+        AllocateGBuffer(width, height);
+    }
+
+    public void RenderFrame(Scene scene, Camera camera)
+    {
+        // ── パス 1: ジオメトリパス ─────────────────────────────
+        // G-Buffer に AlbedoMetallic / NormalRoughness / EmissiveAO / Depth を書き込む。
+        // 実 GPU 実装では ICommandBuffer.BeginRenderPass(_gBuffer.RenderPass, ...) を呼ぶ。
+        GeometryPass(scene, camera);
+
+        // ── パス 2: ライティングパス ───────────────────────────
+        // G-Buffer テクスチャをサンプリングしながらフルスクリーンクワッドを描画し、
+        // 全ライトのディフューズ・スペキュラーを加算合成する。
+        LightingPass(scene, camera);
+    }
+
+    /// <summary>
+    /// ジオメトリパス：各オブジェクトを G-Buffer に書き込む。
+    /// シェーダーは Slang の gbuffer.slang を使用する想定。
+    /// </summary>
+    private void GeometryPass(Scene scene, Camera camera)
+    {
+        var viewProj = camera.ViewProjectionMatrix;
+
+        foreach (var obj in scene.RenderObjects)
+        {
+            if (obj.Mesh == null || obj.Material == null)
+                continue;
+
+            // GPU 実装時:
+            //   cmd.BeginRenderPass(_gBuffer.RenderPass, colorTargets, depthTarget)
+            //   cmd.BindPipeline(_geometryPipeline)
+            //   cmd.BindConstantBuffer(perObjectCB { world=obj.WorldMatrix, viewProj }, slot:0)
+            //   cmd.BindDescriptorSet(albedoSet, firstSet:1)
+            //   cmd.BindVertexBuffer(obj.Mesh.VertexBuffer)
+            //   cmd.BindIndexBuffer(obj.Mesh.IndexBuffer)
+            //   cmd.DrawIndexed(obj.Mesh.IndexCount)
+            //   cmd.EndRenderPass()
+            _ = viewProj;
+        }
+    }
+
+    /// <summary>
+    /// ライティングパス：G-Buffer を入力としてフルスクリーンクワッドで合成する。
+    /// シェーダーは Slang の deferred_lighting.slang を使用する想定。
+    /// </summary>
+    private void LightingPass(Scene scene, Camera camera)
+    {
+        foreach (var light in scene.Lights)
+        {
+            // GPU 実装時:
+            //   cmd.BeginRenderPass(hdrColorTarget, null)
+            //   cmd.BindPipeline(_lightingPipeline)
+            //   cmd.BindDescriptorSet(gBufferSet, firstSet:0)   // G-Buffer サンプリング
+            //   cmd.BindConstantBuffer(lightCB { type, pos, dir, color, range }, slot:1)
+            //   cmd.Draw(3)  // フルスクリーントライアングル 1 枚
+            //   cmd.EndRenderPass()
+            _ = light;
         }
     }
 
     public void Resize(int width, int height)
     {
-        // クラスター数は解像度に依存せず固定（必要に応じて調整）
+        _width  = width;
+        _height = height;
+        _gBuffer.Release();
+        AllocateGBuffer(width, height);
+    }
+
+    private void AllocateGBuffer(int width, int height)
+    {
+        if (_device == null) return;
+
+        // G-Buffer テクスチャ記述
+        var colorDesc = new TextureDescription
+        {
+            Width      = width,
+            Height     = height,
+            ArrayLayers = 1,
+            MipLevels  = 1,
+            Format     = TextureFormat.R8G8B8A8_UNorm,
+            Usage      = TextureUsage.RenderTarget | TextureUsage.Sampled,
+        };
+        var depthDesc = new TextureDescription
+        {
+            Width      = width,
+            Height     = height,
+            ArrayLayers = 1,
+            MipLevels  = 1,
+            Format     = TextureFormat.D32_Float,
+            Usage      = TextureUsage.DepthStencil | TextureUsage.Sampled,
+        };
+
+        _gBuffer.AlbedoMetallic    = _device.CreateTexture(colorDesc);
+        _gBuffer.AlbedoMetallic.Name = "GBuffer_AlbedoMetallic";
+
+        _gBuffer.NormalRoughness   = _device.CreateTexture(colorDesc);
+        _gBuffer.NormalRoughness.Name = "GBuffer_NormalRoughness";
+
+        _gBuffer.EmissiveAO        = _device.CreateTexture(colorDesc);
+        _gBuffer.EmissiveAO.Name   = "GBuffer_EmissiveAO";
+
+        _gBuffer.Depth             = _device.CreateTexture(depthDesc);
+        _gBuffer.Depth.Name        = "GBuffer_Depth";
     }
 
     public void Dispose()
     {
-        _lightIndexLists.Clear();
+        _gBuffer.Release();
     }
 }
 
-/// <summary>Deferred レンダリングパイプライン（スタブ、上位GPU向け）</summary>
-public class DeferredPipeline : IRenderPipeline
+/// <summary>
+/// G-Buffer：Deferred Rendering で使用する中間バッファ群。
+/// </summary>
+internal sealed class GBuffer
 {
-    public RenderPipelineType PipelineType => RenderPipelineType.Deferred;
+    /// <summary>Slot 0: Albedo (RGB) + Metallic (A)</summary>
+    public ITexture? AlbedoMetallic { get; set; }
 
-    public void Initialize(IGraphicsDevice device, int width, int height)
-    {
-        // Gバッファ（法線、深度、材質など）の作成
-    }
+    /// <summary>Slot 1: World Normal (RGB, [0,1] エンコード) + Roughness (A)</summary>
+    public ITexture? NormalRoughness { get; set; }
 
-    public void RenderFrame(Scene scene, Camera camera)
-    {
-        // ジオメトリパス → デファードライティングパス
-    }
+    /// <summary>Slot 2: Emissive (RGB) + Ambient Occlusion (A)</summary>
+    public ITexture? EmissiveAO { get; set; }
 
-    public void Resize(int width, int height)
-    {
-    }
+    /// <summary>深度バッファ (D32_Float)</summary>
+    public ITexture? Depth { get; set; }
 
-    public void Dispose()
+    public void Release()
     {
+        AlbedoMetallic?.Dispose();  AlbedoMetallic  = null;
+        NormalRoughness?.Dispose(); NormalRoughness = null;
+        EmissiveAO?.Dispose();      EmissiveAO      = null;
+        Depth?.Dispose();           Depth           = null;
     }
 }

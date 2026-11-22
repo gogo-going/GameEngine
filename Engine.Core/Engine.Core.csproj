@@ -48,6 +48,8 @@
     <None Include="Shaders\SimpleSprite.slang" />
     <None Include="Shaders\SimpleMesh.slang" />
     <None Include="Shaders\ColoredSprite.slang" />
+    <None Include="Shaders\GBuffer.slang" />
+    <None Include="Shaders\DeferredLighting.slang" />
     <None Include="build-shaders.ps1" />
   </ItemGroup>
 

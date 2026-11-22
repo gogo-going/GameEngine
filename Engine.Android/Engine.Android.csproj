@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-android</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Title>GameEngine.Android</Title>
+    <Version>1.0.0</Version>
+    <AndroidApplication>True</AndroidApplication>
+    <AndroidResgenFile>Resources\Resource.designer.cs</AndroidResgenFile>
+    <AndroidCodegenTarget>XAML</AndroidCodegenTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Engine.Core\Engine.Core.csproj" />
+    <ProjectReference Include="..\Engine.Render2D\Engine.Render2D.csproj" />
+    <ProjectReference Include="..\Engine.Render3D\Engine.Render3D.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Xamarin.Google.Android.Material" Version="1.11.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="Resources\drawable\*" />
+    <AndroidResource Include="Resources\layout\*" />
+    <AndroidResource Include="Resources\values\*" />
+    <AndroidAsset Include="Assets\**" />
+  </ItemGroup>
+
+</Project>
