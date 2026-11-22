@@ -40,6 +40,7 @@
     <Compile Include="Math\MathHelper.cs" />
     <Compile Include="Memory\MemoryManager.cs" />
     <Compile Include="Settings\GraphicsSettings.cs" />
+    <Compile Include="Prefabs\Prefab.cs" />
     <Compile Include="Physics\IPhysicsSystem.cs" />
     <Compile Include="Physics\SimplePhysicsSystem.cs" />
     <Compile Include="Physics\PhysicsFactory.cs" />
