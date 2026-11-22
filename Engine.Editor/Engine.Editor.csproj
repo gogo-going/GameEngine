@@ -9,7 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Editor libraries will be added here -->
+    <ProjectReference Include="..\Engine.Core\Engine.Core.csproj" />
+    <ProjectReference Include="..\Engine.Render2D\Engine.Render2D.csproj" />
+    <ProjectReference Include="..\Engine.Render3D\Engine.Render3D.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ImGui.NET" Version="1.90.4" />
   </ItemGroup>
 
 </Project>
