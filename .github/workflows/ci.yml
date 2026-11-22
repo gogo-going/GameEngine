@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/dotnet-setup@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Restore dependencies
+      run: dotnet restore GameEngine.sln
+
+    - name: Build (Debug)
+      run: dotnet build GameEngine.sln --configuration Debug --no-restore
+
+    - name: Build (Release with Native AOT)
+      run: dotnet publish Engine.Core/Engine.Core.csproj --configuration Release --no-restore
+
+    - name: Run tests
+      run: dotnet test GameEngine.sln --configuration Debug --no-restore --verbosity normal
+
+  android:
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/dotnet-setup@v4
+      with:
+        dotnet-version: '8.0.x'
+        workload: 'android'
+
+    - name: Restore dependencies
+      run: dotnet restore GameEngine.sln
+
+    - name: Build Android
+      run: dotnet build Engine.Android/Engine.Android.csproj --configuration Debug --no-restore
