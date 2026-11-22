@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace GameEngine.Core.Physics;
 
 using GameEngine.Core.Math;
@@ -11,6 +13,7 @@ public class SimplePhysicsSystem : IPhysicsSystem
 {
     private readonly List<IRigidBody> _bodies = new();
     private readonly List<ICollider> _colliders = new();
+    private readonly SpatialHashGrid _spatialGrid = new(64.0f);
     private int _nextId = 1;
     private Vector3 _gravity = new(0, -9.81f, 0);
 
@@ -20,22 +23,58 @@ public class SimplePhysicsSystem : IPhysicsSystem
     {
         _bodies.Clear();
         _colliders.Clear();
+        _spatialGrid.Clear();
         _nextId = 1;
     }
 
     public void Step(float deltaTime)
     {
+        // 1. 重力適用と位置更新
         foreach (var body in _bodies)
         {
             if (!body.IsActive || body.IsKinematic)
                 continue;
 
-            // 重力適用
             if (body.UseGravity)
                 body.Velocity += _gravity * deltaTime;
 
-            // 位置更新（単純なオイラー積分）
             body.Position += body.Velocity * deltaTime;
+        }
+
+        // 2. 広相衝突判定：空間ハッシュグリッドでオブジェクトを登録
+        _spatialGrid.Clear();
+        foreach (var collider in _colliders)
+        {
+            if (!collider.IsActive) continue;
+
+            var pos = collider.AttachedBody?.Position ?? Vector3.Zero + collider.Offset;
+            var size = collider.Size;
+            var half = size * 0.5f;
+            _spatialGrid.Insert(collider.Id, pos - half, pos + half);
+        }
+
+        // 3. 狭相衝突判定：広相で絞り込まれたペアのみ詳細判定
+        foreach (var collider in _colliders)
+        {
+            if (!collider.IsActive) continue;
+
+            var pos = collider.AttachedBody?.Position ?? Vector3.Zero + collider.Offset;
+            var size = collider.Size;
+            var half = size * 0.5f;
+
+            var candidates = _spatialGrid.GetPotentialCollisions(collider.Id, pos - half, pos + half);
+
+            foreach (var candidateId in candidates)
+            {
+                var other = _colliders.FirstOrDefault(c => c.Id == candidateId);
+                if (other == null || !other.IsActive) continue;
+
+                if (CheckCollision2D(collider, other, out var info))
+                {
+                    // 衝突レスポンス：単純な分離
+                    ApplyCollisionResponse(collider, other, info);
+                }
+            }
         }
     }
 
@@ -127,6 +166,49 @@ public class SimplePhysicsSystem : IPhysicsSystem
         distance = tMin;
         normal = direction; // 簡易法線
         return true;
+    }
+
+    /// <summary>
+    /// 衝突レスポンス：貫通深度に基づいてオブジェクトを分離する。
+    /// 静的オブジェクト（IsKinematic または質量無限）は動かさず、
+    /// 動的オブジェクトのみを法線方向に押し出す。
+    /// </summary>
+    private void ApplyCollisionResponse(ICollider a, ICollider b, CollisionInfo2D info)
+    {
+        var bodyA = a.AttachedBody;
+        var bodyB = b.AttachedBody;
+
+        if (bodyA == null && bodyB == null) return;
+
+        var separation = info.Normal * info.PenetrationDepth * 0.5f;
+
+        if (bodyA != null && !bodyA.IsKinematic)
+            bodyA.Position -= separation;
+
+        if (bodyB != null && !bodyB.IsKinematic)
+            bodyB.Position += separation;
+
+        // 単純な速度反射（跳ね返り）
+        var restitution = 0.3f;
+        if (bodyA != null && !bodyA.IsKinematic)
+        {
+            var velDotNormal = bodyA.Velocity.X * info.Normal.X + bodyA.Velocity.Y * info.Normal.Y + bodyA.Velocity.Z * info.Normal.Z;
+            if (velDotNormal < 0)
+            {
+                var reflect = bodyA.Velocity - info.Normal * velDotNormal * (1 + restitution);
+                bodyA.Velocity = reflect;
+            }
+        }
+
+        if (bodyB != null && !bodyB.IsKinematic)
+        {
+            var velDotNormal = bodyB.Velocity.X * info.Normal.X + bodyB.Velocity.Y * info.Normal.Y + bodyB.Velocity.Z * info.Normal.Z;
+            if (velDotNormal > 0)
+            {
+                var reflect = bodyB.Velocity - info.Normal * velDotNormal * (1 + restitution);
+                bodyB.Velocity = reflect;
+            }
+        }
     }
 
     public void RemoveObject(IPhysicsObject obj)

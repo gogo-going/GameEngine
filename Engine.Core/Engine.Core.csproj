@@ -28,6 +28,7 @@
     <Compile Include="Graphics\Mesh.cs" />
     <Compile Include="Models\ObjParser.cs" />
     <Compile Include="Graphics\RenderStates.cs" />
+    <Compile Include="Rendering\Pools\RenderTargetPool.cs" />
     <Compile Include="Rendering\IRenderPipeline.cs" />
     <Compile Include="Rendering\RenderPipelineFactory.cs" />
     <Compile Include="Resources\IResourceManager.cs" />
@@ -37,14 +38,17 @@
     <Compile Include="Math\Matrix4x4.cs" />
     <Compile Include="Math\Quaternion.cs" />
     <Compile Include="Math\MathHelper.cs" />
+    <Compile Include="Memory\MemoryManager.cs" />
     <Compile Include="Physics\IPhysicsSystem.cs" />
     <Compile Include="Physics\SimplePhysicsSystem.cs" />
     <Compile Include="Physics\PhysicsFactory.cs" />
+    <Compile Include="Physics\SpatialHashGrid.cs" />
     <Compile Include="Shaders\ISlangCompiler.cs" />
     <Compile Include="Shaders\SlangCompiler.cs" />
     <Compile Include="Shaders\SlangShader.cs" />
     <Compile Include="Shaders\ConstantBuffer.cs" />
     <Compile Include="Shaders\SlangShaderErrorChecker.cs" />
+    <Compile Include="Shaders\ShaderCompileCache.cs" />
     <None Include="Shaders\SimpleSprite.slang" />
     <None Include="Shaders\SimpleMesh.slang" />
     <None Include="Shaders\ColoredSprite.slang" />
