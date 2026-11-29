@@ -25,6 +25,7 @@
     <Compile Include="Editor\ProjectWindow.cs" />
     <Compile Include="Editor\HierarchyWindow.cs" />
     <Compile Include="Editor\InspectorWindow.cs" />
+    <Compile Include="Editor\SceneView.cs" />
   </ItemGroup>
 
 </Project>
