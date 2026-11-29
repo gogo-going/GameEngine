@@ -29,6 +29,7 @@
     <Compile Include="Editor\GameView.cs" />
     <Compile Include="Editor\EditorToolbar.cs" />
     <Compile Include="Editor\EditorLayout.cs" />
+    <Compile Include="Editor\ProjectSettingsWindow.cs" />
   </ItemGroup>
 
 </Project>
