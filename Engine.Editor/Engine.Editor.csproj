@@ -24,6 +24,7 @@
     <Compile Include="Editor\AssetImporter.cs" />
     <Compile Include="Editor\ProjectWindow.cs" />
     <Compile Include="Editor\HierarchyWindow.cs" />
+    <Compile Include="Editor\InspectorWindow.cs" />
   </ItemGroup>
 
 </Project>
