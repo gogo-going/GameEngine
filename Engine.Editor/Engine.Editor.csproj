@@ -23,6 +23,7 @@
     <Compile Include="Editor\MaterialEditorWindow.cs" />
     <Compile Include="Editor\AssetImporter.cs" />
     <Compile Include="Editor\ProjectWindow.cs" />
+    <Compile Include="Editor\HierarchyWindow.cs" />
   </ItemGroup>
 
 </Project>
