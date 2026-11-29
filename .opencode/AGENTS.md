@@ -140,6 +140,18 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 - [ ] 製品ビルドがネイティブコードにコンパイル
 - [ ] 簡易物理（AABB衝突、レイキャスト）が正常動作
 
+## ビルドスクリプト
+- `build.ps1`: 包括的なビルドスクリプト
+  - `-Restore`: NuGet パッケージ復元
+  - `-Clean`: ビルド出力クリーン
+  - `-Aot`: Native AOT リリースビルド（Engine.Core）
+  - `-Android`: Android プロジェクトビルド
+  - `-Shaders`: シェーダー事前コンパイル（build-shaders.ps1）
+  - `-Test`: テスト実行
+  - `-All`: すべて実行（Restore → Clean → Build → Shaders → Test）
+  - `-Configuration`: ビルド構成（Debug / Release）
+- `build-shaders.ps1`: シェーダー事前コンパイルスクリプト（.slang → .hlsl / .spv）
+
 ## 判断事項・メモ
 - OpenGL/GLSLは不使用。Slang + DirectX 12 / Vulkan を採用
 - レンダリングパイプラインは `IRenderPipeline` で抽象化し、ゲームプロジェクト作成時に Forward / Forward+ / Clustered Forward / Deferred を切り替え可能
