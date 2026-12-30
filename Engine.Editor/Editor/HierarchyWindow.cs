@@ -1,7 +1,8 @@
 using ImGui.NET;
 using System.Numerics;
-using GameEngine.Core.Rendering;
 using GameEngine.Core.Graphics;
+using GameEngine.Core.Math;
+using GameEngine.Core.Rendering;
 
 namespace GameEngine.Editor.Editor;
 

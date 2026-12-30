@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.4" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.6" />
     <Compile Include="Platform\IPlatform.cs" />
     <Compile Include="Platform\Windows\WindowsPlatform.cs" />
     <Compile Include="Platform\Android\AndroidPlatform.cs" />

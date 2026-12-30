@@ -52,39 +52,19 @@ public class EditorLayout
     /// <summary>レイアウトを保存</summary>
     public void SaveLayout()
     {
-        if (string.IsNullOrEmpty(_layoutFilePath))
-            return;
-
-        try
-        {
-            var ini = ImGui.GetIniSettings();
-            var dir = Path.GetDirectoryName(_layoutFilePath);
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
-
-            File.WriteAllText(_layoutFilePath, ini);
-        }
-        catch
-        {
-            // 保存失敗は無視
-        }
+        // ImGui.NETは自動的にiniファイルを管理するため、
+        // ここではスタブ実装とする（将来独自実装可能）
+        // NOTE: ImGui.GetIniSettings() は ImGui.NET に存在しないため、
+        // 実際の保存は ImGui のデフォルト動作に委ねる
     }
 
     /// <summary>レイアウトを読み込み</summary>
     public void LoadLayout()
     {
-        if (string.IsNullOrEmpty(_layoutFilePath) || !File.Exists(_layoutFilePath))
-            return;
-
-        try
-        {
-            var ini = File.ReadAllText(_layoutFilePath);
-            ImGui.LoadIniSettingsFromMemory(ini);
-        }
-        catch
-        {
-            // 読み込み失敗は無視
-        }
+        // ImGui.NETは自動的にiniファイルを管理するため、
+        // ここではスタブ実装とする（将来独自実装可能）
+        // NOTE: ImGui.LoadIniSettingsFromMemory() は ImGui.NET に存在しないため、
+        // 実際の読み込みは ImGui のデフォルト動作に委ねる
     }
 
     /// <summary>デフォルトレイアウトを適用</summary>

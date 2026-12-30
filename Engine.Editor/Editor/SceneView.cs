@@ -232,7 +232,7 @@ public class SceneView
         drawList.AddRect(cursorPos, cursorPos + size, ImGui.GetColorU32(new Vector4(0.3f, 0.3f, 0.3f, 1)));
     }
 
-    private void DrawGrid(ImDrawPtr drawList, Vector2 origin, Vector2 size)
+    private void DrawGrid(ImDrawListPtr drawList, Vector2 origin, Vector2 size)
     {
         var gridColor = ImGui.GetColorU32(new Vector4(0.2f, 0.2f, 0.2f, 1));
         var gridSize = 20.0f;

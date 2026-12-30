@@ -57,7 +57,7 @@ public class ProjectWindow
         ImGui.Separator();
 
         // コンテンツ表示
-        _scroll = ImGui.BeginScrollRegion(_scroll);
+        ImGui.BeginChild("ProjectContent", new Vector2(0, 0), true);
 
         // フォルダ一覧
         if (_showFolders && _folders.Count > 0)
@@ -134,7 +134,7 @@ public class ProjectWindow
             }
         }
 
-        ImGui.EndScrollRegion();
+        ImGui.EndChild();
 
         // パス表示
         ImGui.Separator();
