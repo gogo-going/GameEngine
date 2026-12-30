@@ -57,7 +57,8 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 - **Math**: System.Numerics または独自軽量ライブラリ
 
 ### セキュリティ
-- **SixLabors.ImageSharp**: 3.1.6（NU1903 脆弱性修正済み）
+- **SixLabors.ImageSharp**: 4.1.4（NU1903 脆弱性修正済み）
+- **.csproj**: `EnableDefaultCompileItems` 依存の自動インクルードを使用し、重複 `<Compile Include>` を排除（NETSDK1022 対策）
 
 ## 作業タスク（ロードマップ）
 
@@ -136,7 +137,7 @@ WindowsとAndroidで動作する軽量3D/2Dゲームエンジンを開発しま�
 57. [x] プロジェクト/ビルド設定ウィンドウ
 
 ### Phase 9: セキュリティ・脆弱性対応
-58. [x] SixLabors.ImageSharp 脆弱性対応（NU1903: 3.1.4 → 3.1.6 へアップデート）
+58. [x] SixLabors.ImageSharp 脆弱性対応（NU1903: 3.1.4 → 4.1.4 へアップデート）および .csproj 重複 Compile アイテム修正（NETSDK1022）
 
 ### Phase 10: プロダクト化と仕上げ
 59. [x] IL2CPP またはネイティブAOTコンパイルパス実装

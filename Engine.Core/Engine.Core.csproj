@@ -19,50 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.6" />
-    <Compile Include="Platform\IPlatform.cs" />
-    <Compile Include="Platform\Windows\WindowsPlatform.cs" />
-    <Compile Include="Platform\Android\AndroidPlatform.cs" />
-    <Compile Include="Windowing\IWindow.cs" />
-    <Compile Include="Windowing\Windows\Win32Window.cs" />
-    <Compile Include="Windowing\WindowFactory.cs" />
-    <Compile Include="Graphics\IGraphicsDevice.cs" />
-    <Compile Include="Graphics\ISwapChain.cs" />
-    <Compile Include="Graphics\ICommandBuffer.cs" />
-    <Compile Include="Graphics\IRenderPass.cs" />
-    <Compile Include="Graphics\IPipeline.cs" />
-    <Compile Include="Graphics\IResource.cs" />
-    <Compile Include="Graphics\DirectX12\DirectX12Device.cs" />
-    <Compile Include="Graphics\Vulkan\VulkanDevice.cs" />
-    <Compile Include="Graphics\GraphicsDeviceFactory.cs" />
-    <Compile Include="Graphics\Mesh.cs" />
-    <Compile Include="Models\ObjParser.cs" />
-    <Compile Include="Graphics\RenderStates.cs" />
-    <Compile Include="Rendering\Pools\RenderTargetPool.cs" />
-    <Compile Include="Rendering\IRenderPipeline.cs" />
-    <Compile Include="Rendering\RenderPipelineFactory.cs" />
-    <Compile Include="Resources\IResourceManager.cs" />
-    <Compile Include="Resources\ResourceManager.cs" />
-    <Compile Include="Math\Vector3.cs" />
-    <Compile Include="Math\Vector4.cs" />
-    <Compile Include="Math\Matrix4x4.cs" />
-    <Compile Include="Math\Quaternion.cs" />
-    <Compile Include="Math\MathHelper.cs" />
-    <Compile Include="Memory\MemoryManager.cs" />
-    <Compile Include="Settings\GraphicsSettings.cs" />
-    <Compile Include="Prefabs\Prefab.cs" />
-    <Compile Include="GameLoopManager.cs" />
-    <Compile Include="Physics\IPhysicsSystem.cs" />
-    <Compile Include="Physics\SimplePhysicsSystem.cs" />
-    <Compile Include="Physics\PhysicsFactory.cs" />
-    <Compile Include="Physics\SpatialHashGrid.cs" />
-    <Compile Include="Physics\PhysicsDebugDrawer.cs" />
-    <Compile Include="Shaders\ISlangCompiler.cs" />
-    <Compile Include="Shaders\SlangCompiler.cs" />
-    <Compile Include="Shaders\SlangShader.cs" />
-    <Compile Include="Shaders\ConstantBuffer.cs" />
-    <Compile Include="Shaders\SlangShaderErrorChecker.cs" />
-    <Compile Include="Shaders\ShaderCompileCache.cs" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
     <None Include="Shaders\SimpleSprite.slang" />
     <None Include="Shaders\SimpleMesh.slang" />
     <None Include="Shaders\ColoredSprite.slang" />
